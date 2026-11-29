@@ -35,7 +35,18 @@ type Options struct {
 func Mount(ctx context.Context, s Share, o Options) (*Mounted, error)
 func (m *Mounted) Path() string
 func (m *Mounted) Unmount(ctx context.Context) error // idempotent; a failure may be retried
+func (m *Mounted) Reveal() error                      // open Path() in the file manager
 ```
+
+`Reveal` opens `Path()` in Finder (`open -- path`), through `xdg-open` (or
+`gio open`) on Linux, in Explorer on Windows. It starts the helper without a
+shell and without waiting for the window; the path is one argv element, so
+spaces and quotes are inert and a leading `-` cannot become an option. A
+missing helper is an error (`ErrNotMounted` after `Unmount`).
+
+The volume name is not an option: macOS names the volume after the share in
+the URL (`smb://host/theca` gives `/Volumes/theca`, and `theca-1` when that
+name is taken), so a caller chooses it with the share name.
 
 (The type is `Mounted` because Go has one namespace for `Mount` the function
 and the type.) `Mount` refuses, before touching the OS: a nil or non-`smb`
