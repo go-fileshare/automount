@@ -81,6 +81,22 @@ func TestRevealHelperMissing(t *testing.T) {
 	}
 }
 
+func TestRevealRefusesBadPathBeforeStarting(t *testing.T) {
+	defer func(g string, s func([]string) error) { revealGOOS, revealStart = g, s }(revealGOOS, revealStart)
+	revealGOOS = "darwin"
+	revealStart = func([]string) error { t.Fatal("helper started for a bad path"); return nil }
+	if err := (&Mounted{path: ""}).Reveal(); err == nil {
+		t.Fatal("empty path accepted")
+	}
+}
+
+func TestRevealStartMissingProgram(t *testing.T) {
+	err := revealStart([]string{"automount-no-such-helper-0f3a"})
+	if err == nil {
+		t.Fatal("starting a missing program succeeded")
+	}
+}
+
 func TestRevealAfterUnmount(t *testing.T) {
 	m := &Mounted{path: "/Volumes/x", done: true}
 	if err := m.Reveal(); !errors.Is(err, ErrNotMounted) {
