@@ -8,7 +8,7 @@ require (
 	github.com/go-freedesktop/gvfs v0.1.1
 	github.com/go-macos/netfs v0.1.0
 	github.com/go-mswin/win32 v0.8.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 )
 
 require (
